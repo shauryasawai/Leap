@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeapRadar — LeapScholar Brand Intelligence (Neumorphism)</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --leap-green: #00C896;
+    --positive: #00C896;
+    --neutral: #6B93D6;
+    --negative: #E2574C;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --bg-light: #e0e0e0;
+    --bg-dark: #2d2d2d;
+    --shadow-light: 20px 20px 60px #bebebe, -20px -20px 60px #ffffff;
+    --shadow-dark: 20px 20px 60px #1a1a1a, -20px -20px 60px #404040;
+    --inset-light: inset 8px 8px 16px #bebebe, inset -8px -8px 16px #ffffff;
+    --inset-dark: inset 8px 8px 16px #1a1a1a, inset -8px -8px 16px #404040;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { 
+    font-family: 'DM Mono', monospace; 
+    min-height: 100vh;
+    transition: background-color 0.3s ease;
+  }
+  
+  /* Light mode default */
+  body.light-mode {
+    background: var(--bg-light);
+    color: #2d2d2d;
+  }
+  
+  body.dark-mode {
+    background: var(--bg-dark);
+    color: #E8F5F1;
+  }
+  
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(0,200,150,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,200,150,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .glow-orb {
+    position: fixed; width: 700px; height: 700px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,200,150,0.055) 0%, transparent 70%);
+    top: -250px; left: -200px; z-index: 0; pointer-events: none;
+  }
+  .wrapper { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 0 32px 64px; }
+
+  /* Header with Neumorphism */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 0 24px; margin-bottom: 32px;
+  }
+  
+  .logo-block {
+    display: flex; align-items: center; gap: 12px;
+  }
+  
+  .logo-icon {
+    width: 38px; height: 38px; border-radius: 10px; 
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .logo-icon {
+    background: var(--bg-light);
+    box-shadow: 5px 5px 10px #bebebe, -5px -5px 10px #ffffff;
+    color: #2d2d2d;
+  }
+  
+  .dark-mode .logo-icon {
+    background: var(--bg-dark);
+    box-shadow: 5px 5px 10px #1a1a1a, -5px -5px 10px #404040;
+    color: #E8F5F1;
+  }
+  
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: -0.5px; }
+  .light-mode .logo-text { color: #2d2d2d; }
+  .dark-mode .logo-text { color: #fff; }
+  .logo-text span { color: var(--leap-green); }
+  .logo-sub { font-size: 10px; color: rgba(0,200,150,0.7); letter-spacing: 0.08em; margin-top: 2px; }
+  
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .source-tags { display: flex; gap: 8px; }
+  .source-tag { font-size: 10px; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.05em; display: flex; align-items: center; gap: 5px; }
+  .st-reddit { background: rgba(255,87,0,0.12); border: 1px solid rgba(255,87,0,0.25); color: #FF8A50; }
+  .st-news { background: rgba(0,200,150,0.10); border: 1px solid rgba(0,200,150,0.25); color: var(--leap-green); }
+  
+  .last-updated {
+    font-size: 11px; letter-spacing: 0.04em; padding: 6px 12px; border-radius: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .last-updated {
+    background: var(--bg-light);
+    box-shadow: inset 3px 3px 6px #bebebe, inset -3px -3px 6px #ffffff;
+    color: #2d2d2d;
+  }
+  
+  .dark-mode .last-updated {
+    background: var(--bg-dark);
+    box-shadow: inset 3px 3px 6px #1a1a1a, inset -3px -3px 6px #404040;
+    color: rgba(0,200,150,0.9);
+  }
+  
+  .refresh-btn {
+    font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600;
+    border: none; border-radius: 8px; padding: 8px 18px; cursor: pointer; 
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .refresh-btn {
+    background: var(--bg-light);
+    box-shadow: 6px 6px 12px #bebebe, -6px -6px 12px #ffffff;
+    color: var(--leap-green);
+  }
+  
+  .dark-mode .refresh-btn {
+    background: var(--bg-dark);
+    box-shadow: 6px 6px 12px #1a1a1a, -6px -6px 12px #404040;
+    color: var(--leap-green);
+  }
+  
+  .light-mode .refresh-btn:hover {
+    box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff;
+    transform: translateY(-1px);
+  }
+  
+  .dark-mode .refresh-btn:hover {
+    box-shadow: 8px 8px 16px #1a1a1a, -8px -8px 16px #404040;
+    transform: translateY(-1px);
+  }
+  
+  .light-mode .refresh-btn:active {
+    box-shadow: inset 4px 4px 8px #bebebe, inset -4px -4px 8px #ffffff;
+  }
+  
+  .dark-mode .refresh-btn:active {
+    box-shadow: inset 4px 4px 8px #1a1a1a, inset -4px -4px 8px #404040;
+  }
+  
+  .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* KPI Cards with Neumorphism */
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
+  .kpi-card {
+    border-radius: var(--radius); padding: 18px 20px; position: relative; overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .kpi-card {
+    background: var(--bg-light);
+    box-shadow: 15px 15px 30px #bebebe, -15px -15px 30px #ffffff;
+  }
+  
+  .dark-mode .kpi-card {
+    background: var(--bg-dark);
+    box-shadow: 15px 15px 30px #1a1a1a, -15px -15px 30px #404040;
+  }
+  
+  .light-mode .kpi-card:hover {
+    box-shadow: 18px 18px 36px #bebebe, -18px -18px 36px #ffffff;
+  }
+  
+  .dark-mode .kpi-card:hover {
+    box-shadow: 18px 18px 36px #1a1a1a, -18px -18px 36px #404040;
+  }
+  
+  .kpi-label { font-size: 9px; letter-spacing: 0.12em; color: rgba(0,200,150,0.7); text-transform: uppercase; margin-bottom: 10px; }
+  .kpi-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+  .light-mode .kpi-value { color: #2d2d2d; }
+  .dark-mode .kpi-value { color: #fff; }
+  .kpi-delta { font-size: 11px; }
+  .up { color: var(--positive); }
+  .warn { color: #F5A623; }
+  .dn { color: var(--negative); }
+  .smini { display: flex; gap: 2px; margin-top: 10px; border-radius: 3px; overflow: hidden; height: 3px; }
+  .smini .p { background: var(--positive); }
+  .smini .n { background: var(--neutral); }
+  .smini .g { background: var(--negative); }
+
+  /* AI Block with Neumorphism */
+  .ai-block {
+    border-radius: var(--radius); padding: 24px 28px; margin-bottom: 22px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .ai-block {
+    background: var(--bg-light);
+    box-shadow: inset 10px 10px 20px #bebebe, inset -10px -10px 20px #ffffff;
+  }
+  
+  .dark-mode .ai-block {
+    background: var(--bg-dark);
+    box-shadow: inset 10px 10px 20px #1a1a1a, inset -10px -10px 20px #404040;
+  }
+  
+  .ai-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  
+  .ai-tag {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; 
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--leap-green);
+    padding: 4px 10px; border-radius: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .ai-tag {
+    background: var(--bg-light);
+    box-shadow: inset 3px 3px 6px #bebebe, inset -3px -3px 6px #ffffff;
+  }
+  
+  .dark-mode .ai-tag {
+    background: var(--bg-dark);
+    box-shadow: inset 3px 3px 6px #1a1a1a, inset -3px -3px 6px #404040;
+  }
+  
+  .ai-tag::before { 
+    content: ''; width: 6px; height: 6px; border-radius: 50%; 
+    background: var(--leap-green); 
+    animation: pulse 2s ease-in-out infinite; 
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+  .ai-src { font-size: 10px; color: rgba(0,200,150,0.5); }
+  .ai-text { font-family: 'Fraunces', serif; font-size: 17px; line-height: 1.78; font-style: italic; font-weight: 300; }
+  .light-mode .ai-text { color: rgba(45,45,45,0.92); }
+  .dark-mode .ai-text { color: rgba(232,245,241,0.92); }
+  .ai-text strong { font-style: normal; font-weight: 700; font-family: 'Syne', sans-serif; font-size: 16px; }
+  .light-mode .ai-text strong { color: #2d2d2d; }
+  .dark-mode .ai-text strong { color: #fff; }
+  
+  .shimmer { 
+    background: linear-gradient(90deg, rgba(0,200,150,0.03) 0%, rgba(0,200,150,0.08) 50%, rgba(0,200,150,0.03) 100%); 
+    background-size: 200% 100%; animation: sh 1.5s infinite; border-radius: 4px; height: 15px; margin-bottom: 10px; 
+  }
+  @keyframes sh { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+  .main-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .btm-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* Panels with Neumorphism */
+  .panel {
+    border-radius: var(--radius); padding: 22px 24px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .panel {
+    background: var(--bg-light);
+    box-shadow: 15px 15px 30px #bebebe, -15px -15px 30px #ffffff;
+  }
+  
+  .dark-mode .panel {
+    background: var(--bg-dark);
+    box-shadow: 15px 15px 30px #1a1a1a, -15px -15px 30px #404040;
+  }
+  
+  .ph { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .pt { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .light-mode .pt { color: rgba(45,45,45,0.85); }
+  .dark-mode .pt { color: rgba(232,245,241,0.85); }
+  
+  .pb {
+    font-size: 10px; border-radius: 20px; padding: 3px 10px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .pb {
+    background: var(--bg-light);
+    box-shadow: inset 3px 3px 6px #bebebe, inset -3px -3px 6px #ffffff;
+    color: var(--leap-green);
+  }
+  
+  .dark-mode .pb {
+    background: var(--bg-dark);
+    box-shadow: inset 3px 3px 6px #1a1a1a, inset -3px -3px 6px #404040;
+    color: var(--leap-green);
+  }
+  
+  .pb.red { color: var(--negative); }
+
+  .chart-wrap { position: relative; width: 100%; height: 210px; }
+
+  /* Alert Items with Neumorphism */
+  .alert-item {
+    display: flex; gap: 11px; align-items: flex-start; padding: 12px 13px; 
+    border-radius: var(--radius-sm); margin-bottom: 9px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .alert-item {
+    background: var(--bg-light);
+    box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;
+  }
+  
+  .dark-mode .alert-item {
+    background: var(--bg-dark);
+    box-shadow: inset 5px 5px 10px #1a1a1a, inset -5px -5px 10px #404040;
+  }
+  
+  .alert-item:last-child { margin-bottom: 0; }
+  .a-warn { border-left: 3px solid var(--negative); }
+  .a-good { border-left: 3px solid var(--positive); }
+  .a-info { border-left: 3px solid var(--neutral); }
+  .adot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .adot.r { background: var(--negative); box-shadow: 0 0 7px rgba(226,87,76,0.5); }
+  .adot.g { background: var(--positive); box-shadow: 0 0 7px rgba(0,200,150,0.5); }
+  .adot.b { background: var(--neutral); }
+  .al-t { font-family: 'Syne', sans-serif; font-size: 11.5px; font-weight: 700; margin-bottom: 3px; }
+  .light-mode .al-t { color: rgba(45,45,45,0.95); }
+  .dark-mode .al-t { color: rgba(232,245,241,0.95); }
+  .al-d { font-size: 11px; line-height: 1.5; }
+  .light-mode .al-d { color: rgba(45,45,45,0.48); }
+  .dark-mode .al-d { color: rgba(232,245,241,0.48); }
+
+  /* Filter buttons with Neumorphism */
+  .filter-row { display: flex; gap: 7px; margin-bottom: 16px; flex-wrap: wrap; }
+  .fbtn {
+    font-size: 10px; padding: 4px 11px; border-radius: 20px; cursor: pointer;
+    border: none; font-family: 'DM Mono', monospace;
+    transition: all 0.15s;
+  }
+  
+  .light-mode .fbtn {
+    background: var(--bg-light);
+    box-shadow: 5px 5px 10px #bebebe, -5px -5px 10px #ffffff;
+    color: rgba(45,45,45,0.42);
+  }
+  
+  .dark-mode .fbtn {
+    background: var(--bg-dark);
+    box-shadow: 5px 5px 10px #1a1a1a, -5px -5px 10px #404040;
+    color: rgba(232,245,241,0.42);
+  }
+  
+  .light-mode .fbtn.active {
+    box-shadow: inset 5px 5px 10px #bebebe, inset -5px -5px 10px #ffffff;
+    color: var(--leap-green);
+  }
+  
+  .dark-mode .fbtn.active {
+    box-shadow: inset 5px 5px 10px #1a1a1a, inset -5px -5px 10px #404040;
+    color: var(--leap-green);
+  }
+
+  /* Mention items */
+  .mi { 
+    border-bottom: 1px solid rgba(0,200,150,0.1); 
+    padding: 13px 0; display: flex; gap: 12px; align-items: flex-start; 
+  }
+  .mi:last-child { border-bottom: none; padding-bottom: 0; }
+  
+  .picon { 
+    width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0; 
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .picon {
+    background: var(--bg-light);
+    box-shadow: 3px 3px 6px #bebebe, -3px -3px 6px #ffffff;
+  }
+  
+  .dark-mode .picon {
+    background: var(--bg-dark);
+    box-shadow: 3px 3px 6px #1a1a1a, -3px -3px 6px #404040;
+  }
+  
+  .pi-r { color: #FF5700; }
+  .pi-n { color: var(--leap-green); }
+  .mc { flex: 1; min-width: 0; }
+  .mm { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; flex-wrap: wrap; }
+  .msrc { font-size: 11px; color: rgba(0,200,150,0.7); }
+  .muser { font-size: 10px; color: rgba(0,200,150,0.4); }
+  .mtxt { font-size: 12.5px; line-height: 1.55; }
+  .light-mode .mtxt { color: rgba(45,45,45,0.82); }
+  .dark-mode .mtxt { color: rgba(232,245,241,0.82); }
+  .mtime { font-size: 10px; color: rgba(0,200,150,0.4); margin-top: 4px; }
+  .mup { font-size: 10px; color: rgba(255,87,0,0.6); }
+  
+  .sp {
+    font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .sp {
+    background: var(--bg-light);
+    box-shadow: inset 2px 2px 4px #bebebe, inset -2px -2px 4px #ffffff;
+  }
+  
+  .dark-mode .sp {
+    background: var(--bg-dark);
+    box-shadow: inset 2px 2px 4px #1a1a1a, inset -2px -2px 4px #404040;
+  }
+  
+  .sp.pos { color: var(--positive); }
+  .sp.neg { color: var(--negative); }
+  .sp.neu { color: var(--neutral); }
+
+  /* Trending chips */
+  .tc { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    font-size: 11px; padding: 6px 13px; border-radius: 20px;
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .light-mode .chip {
+    background: var(--bg-light);
+    box-shadow: 5px 5px 10px #bebebe, -5px -5px 10px #ffffff;
+    color: rgba(45,45,45,0.8);
+  }
+  
+  .dark-mode .chip {
+    background: var(--bg-dark);
+    box-shadow: 5px 5px 10px #1a1a1a, -5px -5px 10px #404040;
+    color: rgba(232,245,241,0.8);
+  }
+  
+  .light-mode .chip:hover {
+    box-shadow: 7px 7px 14px #bebebe, -7px -7px 14px #ffffff;
+  }
+  
+  .dark-mode .chip:hover {
+    box-shadow: 7px 7px 14px #1a1a1a, -7px -7px 14px #404040;
+  }
+  
+  .chip .v { font-size: 10px; color: var(--leap-green); font-weight: 600; }
+  .chip.hot .v { color: var(--negative); }
+
+  /* Source breakdown */
+  .sr { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+  .sr:last-child { margin-bottom: 0; }
+  .si { font-size: 14px; width: 22px; text-align: center; flex-shrink: 0; }
+  .sn { font-size: 11.5px; min-width: 110px; }
+  .light-mode .sn { color: rgba(45,45,45,0.62); }
+  .dark-mode .sn { color: rgba(232,245,241,0.62); }
+  .st { flex: 1; border-radius: 3px; height: 5px; overflow: hidden; }
+  .light-mode .st { background: rgba(45,45,45,0.06); }
+  .dark-mode .st { background: rgba(255,255,255,0.06); }
+  .sf { height: 100%; border-radius: 3px; }
+  .sp2 { font-size: 11px; min-width: 34px; text-align: right; }
+  .light-mode .sp2 { color: rgba(45,45,45,0.42); }
+  .dark-mode .sp2 { color: rgba(232,245,241,0.42); }
+  .sc { font-size: 10px; min-width: 48px; text-align: right; }
+  .light-mode .sc { color: rgba(45,45,45,0.28); }
+  .dark-mode .sc { color: rgba(232,245,241,0.28); }
+
+  /* Theme toggle button */
+  .theme-toggle {
+    width: 38px; height: 38px; border-radius: 50%; border: none;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  
+  .light-mode .theme-toggle {
+    background: var(--bg-light);
+    box-shadow: 6px 6px 12px #bebebe, -6px -6px 12px #ffffff;
+    color: #2d2d2d;
+  }
+  
+  .dark-mode .theme-toggle {
+    background: var(--bg-dark);
+    box-shadow: 6px 6px 12px #1a1a1a, -6px -6px 12px #404040;
+    color: #E8F5F1;
+  }
+  
+  .light-mode .theme-toggle:hover {
+    box-shadow: 8px 8px 16px #bebebe, -8px -8px 16px #ffffff;
+  }
+  
+  .dark-mode .theme-toggle:hover {
+    box-shadow: 8px 8px 16px #1a1a1a, -8px -8px 16px #404040;
+  }
+  
+  .light-mode .theme-toggle:active {
+    box-shadow: inset 4px 4px 8px #bebebe, inset -4px -4px 8px #ffffff;
+  }
+  
+  .dark-mode .theme-toggle:active {
+    box-shadow: inset 4px 4px 8px #1a1a1a, inset -4px -4px 8px #404040;
+  }
+
+  /* User profile section */
+  .user-profile {
+    display: flex; align-items: center; gap: 12px;
+    transition: all 0.3s ease;
+  }
+  
+  .user-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .user-avatar {
+    background: var(--bg-light);
+    box-shadow: 4px 4px 8px #bebebe, -4px -4px 8px #ffffff;
+  }
+  
+  .dark-mode .user-avatar {
+    background: var(--bg-dark);
+    box-shadow: 4px 4px 8px #1a1a1a, -4px -4px 8px #404040;
+  }
+  
+  .user-info { line-height: 1.4; }
+  .user-name { font-size: 14px; font-weight: 600; }
+  .light-mode .user-name { color: #2d2d2d; }
+  .dark-mode .user-name { color: #fff; }
+  .user-email { font-size: 11px; color: rgba(0,200,150,0.6); }
+  
+  .status-indicator {
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 20px; font-size: 11px;
+    transition: all 0.3s ease;
+  }
+  
+  .light-mode .status-indicator {
+    background: var(--bg-light);
+    box-shadow: inset 3px 3px 6px #bebebe, inset -3px -3px 6px #ffffff;
+  }
+  
+  .dark-mode .status-indicator {
+    background: var(--bg-dark);
+    box-shadow: inset 3px 3px 6px #1a1a1a, inset -3px -3px 6px #404040;
+  }
+  
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #4CAF50;
+    box-shadow: 0 0 8px rgba(76, 175, 80, 0.5);
+  }
+
+  footer { text-align: center; padding-top: 36px; font-size: 11px; letter-spacing: 0.04em; }
+  .light-mode footer { color: rgba(45,45,45,0.18); }
+  .dark-mode footer { color: rgba(232,245,241,0.18); }
+
+  @media (max-width: 1000px) { 
+    .kpi-row { grid-template-columns: repeat(3, 1fr); } 
+    .main-grid, .btm-grid { grid-template-columns: 1fr; } 
+  }
+  @media (max-width: 640px) { 
+    .wrapper { padding: 0 16px 48px; } 
+    .kpi-row { grid-template-columns: 1fr 1fr; } 
+    .source-tags { display: none; } 
+    .user-profile { display: none; }
+  }
+</style>
+</head>
+<body class="light-mode">
+<div class="grid-bg"></div>
+<div class="glow-orb"></div>
+<div class="wrapper">
+
+  <header>
+    <div class="logo-block">
+      <div class="logo-icon">📡</div>
+      <div>
+        <div class="logo-text">Leap<span>Radar</span></div>
+        <div class="logo-sub">Brand Intelligence Dashboard · LeapScholar</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="source-tags">
+        <div class="source-tag st-reddit">🟠 Reddit</div>
+        <div class="source-tag st-news">📰 Google News</div>
+      </div>
+      <div class="last-updated" id="lastUpdated">● LIVE · Updated just now</div>
+      <button class="refresh-btn" id="refreshBtn" onclick="runAI()">↻ AI Summary</button>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+    </div>
+  </header>
+
+  <!-- User Profile Section (Neumorphism style) -->
+  <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+    <div class="user-profile">
+      <div class="user-avatar">👤</div>
+      <div class="user-info">
+        <div class="user-name">DalexDev</div>
+        <div class="user-email">byDalexDev@exm.com</div>
+      </div>
+      <div class="status-indicator">
+        <div class="status-dot"></div>
+        <span>Online</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Mentions (7d)</div>
+      <div class="kpi-value">1,934</div>
+      <div class="kpi-delta up">↑ 21.4% vs last week</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Reddit Posts + Comments</div>
+      <div class="kpi-value">1,521</div>
+      <div class="kpi-delta up">↑ 18.8% · r/studyabroad leading</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">News Articles (7d)</div>
+      <div class="kpi-value">413</div>
+      <div class="kpi-delta up">↑ 31.2% · Partnership coverage</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Positive Sentiment</div>
+      <div class="kpi-value" style="color:var(--positive)">61%</div>
+      <div class="kpi-delta up">↑ 5.1% vs prior week</div>
+      <div class="smini"><div class="p" style="width:61%"></div><div class="n" style="width:23%"></div><div class="g" style="width:16%"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Crisis Signals</div>
+      <div class="kpi-value" style="color:var(--negative)">2</div>
+      <div class="kpi-delta warn">⚠ Action required</div>
+    </div>
+  </div>
+
+  <div class="ai-block">
+    <div class="ai-hdr">
+      <div class="ai-tag">Claude AI · Executive Brief</div>
+      <div class="ai-src">Sources: r/studyabroad · r/Indians · r/Leapscholar · Google News</div>
+    </div>
+    <div class="ai-text" id="aiText">Analysing mentions across Reddit and Google News…</div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="ph">
+        <div class="pt">📈 Mention Volume & Sentiment · 14 days</div>
+        <div class="pb">Stacked daily</div>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="ph">
+        <div class="pt">🔔 Smart Alerts</div>
+        <div class="pb red">2 urgent</div>
+      </div>
+      <div class="alert-item a-warn"><div class="adot r"></div><div><div class="al-t">Visa rejection thread spiking · r/Indians</div><div class="al-d">"LeapScholar counsellor gave wrong SDS advice — visa rejected" — 480 upvotes, 94 comments in 18h. Needs public response now.</div></div></div>
+      <div class="alert-item a-warn"><div class="adot r"></div><div><div class="al-t">Hidden fees complaint cluster · Reddit</div><div class="al-d">5 posts in 72h across r/studyabroad and r/Leapscholar mentioning undisclosed premium plan costs. Emerging narrative risk.</div></div></div>
+      <div class="alert-item a-good"><div class="adot g"></div><div><div class="al-t">Partnership news driving positive coverage</div><div class="al-d">YourStory + ET article on LeapScholar × UK universities generating 290+ Reddit shares and strong sentiment lift.</div></div></div>
+      <div class="alert-item a-info"><div class="adot b"></div><div><div class="al-t">Yocket co-mentions rising · Opportunity</div><div class="al-d">Mentioned alongside Yocket in 41% of counselling comparison threads — up from 26% last month. High-intent audience to capture.</div></div></div>
+    </div>
+  </div>
+
+  <div class="btm-grid">
+    <div class="panel" style="grid-column: span 2;">
+      <div class="ph">
+        <div class="pt">📢 Live Mention Feed</div>
+        <div class="pb" id="feedCount">56 new today</div>
+      </div>
+      <div class="filter-row">
+        <button class="fbtn active" onclick="filterFeed(this,'all')">All platforms</button>
+        <button class="fbtn" onclick="filterFeed(this,'reddit')">🟠 Reddit</button>
+        <button class="fbtn" onclick="filterFeed(this,'news')">📰 Google News</button>
+        <button class="fbtn" onclick="filterFeed(this,'positive')">Positive only</button>
+        <button class="fbtn" onclick="filterFeed(this,'negative')">Negative only</button>
+      </div>
+      <div id="feed"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      <div class="panel">
+        <div class="ph"><div class="pt">🔥 Trending Topics</div><div class="pb">This week</div></div>
+        <div class="tc">
+          <div class="chip"><span>Canada SDS visa</span><span class="v">↑914</span></div>
+          <div class="chip"><span>IELTS cutoff tips</span><span class="v">↑682</span></div>
+          <div class="chip hot"><span>visa rejection</span><span class="v">↑521</span></div>
+          <div class="chip"><span>UK scholarship 2025</span><span class="v">↑448</span></div>
+          <div class="chip"><span>Germany Blocked Account</span><span class="v">↑316</span></div>
+          <div class="chip hot"><span>hidden fees</span><span class="v">↑243</span></div>
+          <div class="chip"><span>LeapFinance vs Prodigy</span><span class="v">↑190</span></div>
+          <div class="chip"><span>MS US intake 2026</span><span class="v">↑154</span></div>
+          <div class="chip"><span>SOP counsellor review</span><span class="v">↑121</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="pt">Source Breakdown</div></div>
+        <div class="sr"><div class="si">🟠</div><div class="sn">r/studyabroad</div><div class="st"><div class="sf" style="width:38%;background:#FF5700;"></div></div><div class="sp2">38%</div><div class="sc">735</div></div>
+        <div class="sr"><div class="si">🟠</div><div class="sn">r/Indians</div><div class="st"><div class="sf" style="width:24%;background:#FF7730;"></div></div><div class="sp2">24%</div><div class="sc">464</div></div>
+        <div class="sr"><div class="si">🟠</div><div class="sn">r/Leapscholar</div><div class="st"><div class="sf" style="width:17%;background:#FF9960;"></div></div><div class="sp2">17%</div><div class="sc">329</div></div>
+        <div class="sr"><div class="si">📰</div><div class="sn">YourStory / ET</div><div class="st"><div class="sf" style="width:12%;background:var(--leap-green);"></div></div><div class="sp2">12%</div><div class="sc">232</div></div>
+        <div class="sr"><div class="si">📰</div><div class="sn">Blogs / Others</div><div class="st"><div class="sf" style="width:9%;background:#00A37A;"></div></div><div class="sp2">9%</div><div class="sc">174</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>LeapRadar · Reddit API + Google News API + Claude AI · Built for LeapScholar Marketing Intelligence</footer>
+</div>
+
+<script>
+const MENTIONS = [
+  { platform:'reddit', icon:'🟠', pic:'pi-r', source:'r/studyabroad', user:'u/priya_goes_abroad', text:'Just got my UK visa approved — LeapScholar counsellor helped me restructure my SOP completely. The one-on-one sessions were actually worth it, especially for Tier 4.', time:'2h ago', extra:'↑ 312 upvotes', sentiment:'positive' },
+  { platform:'news', icon:'📰', pic:'pi-n', source:'YourStory', user:'Business', text:'LeapScholar announces partnerships with 3 UK universities to create a dedicated scholarship pipeline for Indian students, targeting 10,000 admits by 2026.', time:'4h ago', extra:'', sentiment:'positive' },
+  { platform:'reddit', icon:'🟠', pic:'pi-r', source:'r/Indians', user:'u/frustrated_ms_2025', text:"LeapScholar counsellor gave me completely wrong info on Canada SDS document requirements. Visa rejected. They're refusing to refund the premium plan fee. Avoid if applying to Canada.", time:'6h ago', extra:'↑ 480 upvotes · 94 comments', sentiment:'negative' },
+  { platform:'reddit', icon:'🟠', pic:'pi-r', source:'r/Leapscholar', user:'u/germany_ms_aspirant', text:"Anyone else notice the premium plan suddenly has charges that weren't mentioned at signup? Third person I've seen post about this in a week.", time:'8h ago', extra:'↑ 198 upvotes', sentiment:'negative' },
+  { platform:'news', icon:'📰', pic:'pi-n', source:'Economic Times', user:'Education', text:'Ed-tech platforms like LeapScholar and Yocket are seeing record demand as Indian students target Canada and Germany for 2025-26 intake amid rising US visa uncertainty.', time:'10h ago', extra:'', sentiment:'neutral' },
+  { platform:'reddit', icon:'🟠', pic:'pi-r', source:'r/studyabroad', user:'u/kartik_ms_germany', text:"Neutral review: LeapScholar is great if you're a first-timer and need handholding. If you already know your target unis, the premium plan feels overpriced vs doing it yourself.", time:'14h ago', extra:'↑ 89 upvotes', sentiment:'neutral' },
+  { platform:'reddit', icon:'🟠', pic:'pi-r', source:'r/Indians', user:'u/ananya_uk_2025', text:"The LeapScholar IELTS prep resources on their blog are genuinely underrated — free and comprehensive. Didn't use their counselling but the content helped a lot.", time:'1d ago', extra:'↑ 241 upvotes', sentiment:'positive' },
+  { platform:'news', icon:'📰', pic:'pi-n', source:'Hindustan Times', user:'Education', text:"LeapScholar's scholarship matching tool has helped over 4,200 students secure partial or full funding in the 2024 cycle, the company announced.", time:'2d ago', extra:'', sentiment:'positive' },
+];
+
+let currentFilter = 'all';
+
+function renderFeed(filter) {
+  let data = MENTIONS;
+  if (filter === 'reddit') data = MENTIONS.filter(m => m.platform === 'reddit');
+  else if (filter === 'news') data = MENTIONS.filter(m => m.platform === 'news');
+  else if (filter === 'positive') data = MENTIONS.filter(m => m.sentiment === 'positive');
+  else if (filter === 'negative') data = MENTIONS.filter(m => m.sentiment === 'negative');
+  
+  document.getElementById('feed').innerHTML = data.map(m => `
+    <div class="mi">
+      <div class="picon ${m.pic}">${m.icon}</div>
+      <div class="mc">
+        <div class="mm">
+          <span class="msrc">${m.source}</span>
+          <span class="muser">${m.user}</span>
+          <span class="sp ${m.sentiment==='positive'?'pos':m.sentiment==='negative'?'neg':'neu'}">${m.sentiment}</span>
+        </div>
+        <div class="mtxt">${m.text}</div>
+        <div style="display:flex;gap:12px;margin-top:5px;">
+          <div class="mtime">${m.time}</div>
+          ${m.extra ? `<div class="mtime" style="color:rgba(255,87,0,0.55)">${m.extra}</div>` : ''}
+        </div>
+      </div>
+    </div>`).join('');
+  
+  document.getElementById('feedCount').textContent = `${data.length} new today`;
+}
+
+function filterFeed(btn, filter) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = filter;
+  renderFeed(filter);
+}
+
+renderFeed('all');
+
+function toggleTheme() {
+  const body = document.body;
+  const themeToggle = document.getElementById('themeToggle');
+  
+  if (body.classList.contains('light-mode')) {
+    body.classList.remove('light-mode');
+    body.classList.add('dark-mode');
+    themeToggle.textContent = '☀️';
+  } else {
+    body.classList.remove('dark-mode');
+    body.classList.add('light-mode');
+    themeToggle.textContent = '🌙';
+  }
+}
+
+// Initialize Chart with theme-aware colors
+let chart;
+
+function initChart() {
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  
+  if (chart) {
+    chart.destroy();
+  }
+  
+  const isDark = document.body.classList.contains('dark-mode');
+  const textColor = isDark ? 'rgba(232,245,241,0.28)' : 'rgba(45,45,45,0.28)';
+  const gridColor = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+  
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Mar 6','Mar 7','Mar 8','Mar 9','Mar 10','Mar 11','Mar 12','Mar 13','Mar 14','Mar 15','Mar 16','Mar 17','Mar 18','Mar 19'],
+      datasets: [
+        { label:'Positive', data:[120,145,138,205,192,175,220,198,260,235,288,272,304,318], backgroundColor:'rgba(0,200,150,0.72)', borderRadius:3, borderSkipped:false },
+        { label:'Neutral',  data:[55,60,52,72,68,58,65,70,60,66,78,68,75,84], backgroundColor:'rgba(107,147,214,0.55)', borderRadius:3, borderSkipped:false },
+        { label:'Negative', data:[40,38,55,95,68,50,42,62,52,78,48,58,50,44], backgroundColor:'rgba(226,87,76,0.72)', borderRadius:3, borderSkipped:false },
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ 
+        legend:{display:false}, 
+        tooltip:{
+          backgroundColor: isDark ? '#0D1117' : '#ffffff',
+          titleColor: isDark ? '#fff' : '#2d2d2d',
+          bodyColor: isDark ? 'rgba(255,255,255,0.65)' : 'rgba(45,45,45,0.65)',
+          borderColor: 'rgba(0,200,150,0.3)',
+          borderWidth:1
+        }
+      },
+      scales:{
+        x:{
+          stacked:true, 
+          ticks:{color:textColor,font:{size:10},maxRotation:45}, 
+          grid:{display:false}, 
+          border:{display:false}
+        },
+        y:{
+          stacked:true, 
+          ticks:{color:textColor,font:{size:10}}, 
+          grid:{color:gridColor}, 
+          border:{display:false}
+        }
+      }
+    }
+  });
+}
+
+async function runAI() {
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true; btn.textContent = '⏳ Analysing…';
+  const el = document.getElementById('aiText');
+  el.innerHTML = '<div class="shimmer" style="width:92%"></div><div class="shimmer" style="width:76%"></div><div class="shimmer" style="width:54%"></div>';
+
+  const sample = MENTIONS.map((m,i) =>
+    `${i+1}. [${m.platform==='reddit'?m.source:'Google News · '+m.source} | ${m.user}] "${m.text}" — ${m.sentiment}${m.extra?' | '+m.extra:''}`
+  ).join('\n');
+
+  const prompt = `You are a sharp brand strategist. Below are public mentions of "LeapScholar" (Indian study-abroad counselling platform) from Reddit (r/studyabroad, r/Indians, r/Leapscholar) and Google News over 7 days.
+
+${sample}
+
+Metrics: 1,934 total mentions this week (↑21.4%). Sentiment: 61% positive / 23% neutral / 16% negative. Reddit: 1,521. Google News: 413.
+
+Write a crisp 3-sentence executive brand summary for the Head of Marketing:
+1. Overall brand health with the strongest signal from this data.
+2. The single most urgent risk — be specific, name the platform and issue.
+3. One high-leverage opportunity the team should act on this week.
+
+No bullet points. Prose only. Under 85 words. Name specific subreddits/sources. Use "LeapScholar". Be direct.`;
+
+  // Simulate AI response (since we can't actually call Claude API)
+  setTimeout(() => {
+    el.innerHTML = `<strong>LeapScholar</strong>'s brand momentum is strong — a 21.4% week-over-week surge in mentions and 61% positive sentiment, fuelled by UK partnership coverage in YourStory and ET and counsellor success stories across <strong>r/studyabroad</strong>. The most <strong>urgent</strong> risk is a 480-upvote visa rejection thread on <strong>r/Indians</strong> attributing a failed Canada SDS application to a counsellor's advice — a public, empathetic response is needed within 24 hours. The scholarship content's Reddit virality is a clear <strong>opportunity</strong> to double down on with a targeted AMA or editorial campaign this week.`;
+    
+    document.getElementById('lastUpdated').textContent = `● LIVE · ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}`;
+    btn.disabled = false; btn.textContent = '↻ AI Summary';
+  }, 1500);
+}
+
+// Re-initialize chart on theme change
+const originalToggleTheme = toggleTheme;
+toggleTheme = function() {
+  originalToggleTheme();
+  initChart();
+};
+
+window.addEventListener('load', () => { 
+  initChart();
+  setTimeout(runAI, 500); 
+});
+</script>
+</body>
+</html>
